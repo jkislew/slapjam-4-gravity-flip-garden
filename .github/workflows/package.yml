@@ -1,0 +1,20 @@
+name: Package itch.io build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip game with index.html at top level
+        run: zip -j gravity-flip-garden.zip index.html && unzip -l gravity-flip-garden.zip
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view slapjam4 >/dev/null 2>&1 || gh release create slapjam4 --title "Slapjam #4 build" --notes "HTML5 zip with index.html at top level for itch.io."
+          gh release upload slapjam4 gravity-flip-garden.zip --clobber
